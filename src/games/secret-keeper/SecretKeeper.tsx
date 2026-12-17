@@ -3,24 +3,27 @@
 import { useState } from "react";
 
 import { Button } from "@/brand";
+import { useClimb } from "@/games/climb/useClimb";
 import { Feedback, GameFrame } from "@/games/GameFrame";
 import { Options } from "@/games/Options";
 import { buildSecretRound, type SecretRound } from "@/games/secret-keeper/puzzle";
 import type { GameProps } from "@/games/types";
-import { useRun, type Run } from "@/games/useRun";
+import type { Run } from "@/games/useRun";
 
-const ROUNDS = 5;
+const ROUNDS = 6;
 
 export default function SecretKeeper({ level, onFinish }: GameProps) {
-  const [rounds] = useState(() => Array.from({ length: ROUNDS }, () => buildSecretRound(level)));
-  const run = useRun({
-    total: rounds.length,
+  const { run, round } = useClimb({
+    total: ROUNDS,
+    start: level,
+    first: () => buildSecretRound(level),
+    make: buildSecretRound,
     onFinish,
-    summarize: (correct) => `Knew what people believed in ${correct} of ${rounds.length} stories.`,
+    summarize: (correct) => `Knew what people believed in ${correct} of ${ROUNDS} stories.`,
   });
   return (
     <GameFrame run={run} rule="People only know what they saw or were told">
-      <Story key={run.index} round={rounds[run.index]} run={run} />
+      <Story key={run.index} round={round} run={run} />
     </GameFrame>
   );
 }

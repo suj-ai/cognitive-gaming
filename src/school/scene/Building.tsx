@@ -67,7 +67,7 @@ function Clock() {
     if (hour.current) hour.current.rotation.z = (-((now.getHours() % 12) + minutes / 60) / 12) * Math.PI * 2;
   });
   return (
-    <group position={[0, 7.75, 0.44]}>
+    <group position={[0, 11.5, 0.44]}>
       <mesh>
         <circleGeometry args={[0.66, 48]} />
         <meshBasicMaterial color={tokens["violet-600"]} />
@@ -178,30 +178,25 @@ export function Building({
       <RoundedBox args={[WIDTH, HEIGHT, 6]} radius={0.25} position={[0, HEIGHT / 2, -3]} castShadow receiveShadow>
         <meshStandardMaterial color={palette.wall} roughness={0.8} />
       </RoundedBox>
-      <mesh position={[0, HEIGHT / 2, 0.04]}>
-        <boxGeometry args={[WIDTH, 0.16, 0.16]} />
-        <meshStandardMaterial color={palette.trim} />
-      </mesh>
+      {[3.5, 6.8].map((y) => (
+        <mesh key={y} position={[0, y, 0.04]}>
+          <boxGeometry args={[WIDTH, 0.16, 0.16]} />
+          <meshStandardMaterial color={palette.trim} />
+        </mesh>
+      ))}
       <RoundedBox args={[WIDTH + 0.9, 0.5, 6.9]} radius={0.2} position={[0, HEIGHT + 0.15, -3]} castShadow>
         <meshStandardMaterial color={palette.roof} roughness={0.6} />
       </RoundedBox>
 
       {/* Clock tower and entrance */}
-      <RoundedBox args={[4.2, 9.2, 2.2]} radius={0.25} position={[0, 4.5, -0.7]} castShadow receiveShadow>
+      <RoundedBox args={[4.2, 12.6, 2.2]} radius={0.25} position={[0, 6.2, -0.7]} castShadow receiveShadow>
         <meshStandardMaterial color={palette.wallShade} roughness={0.8} />
       </RoundedBox>
-      <mesh position={[0, 10.1, -0.7]} rotation={[0, Math.PI / 4, 0]} castShadow>
+      <mesh position={[0, 13.5, -0.7]} rotation={[0, Math.PI / 4, 0]} castShadow>
         <coneGeometry args={[3.2, 2.1, 4]} />
         <meshStandardMaterial color={palette.roofDeep} roughness={0.6} />
       </mesh>
       <Clock />
-      <RoundedBox args={[1.8, 1.5, 0.1]} radius={0.05} position={[0, 5.6, 0.4]}>
-        <meshStandardMaterial color={palette.trim} />
-      </RoundedBox>
-      <mesh position={[0, 5.6, 0.46]}>
-        <planeGeometry args={[1.5, 1.2]} />
-        <meshBasicMaterial color={palette.glass} />
-      </mesh>
       {[-0.64, 0.64].map((x) => (
         <RoundedBox key={x} args={[1.22, 2.6, 0.12]} radius={0.05} position={[x, 1.4, 0.44]}>
           <meshStandardMaterial color={palette.roofDeep} roughness={0.5} />

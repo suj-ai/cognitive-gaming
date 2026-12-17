@@ -1,21 +1,46 @@
 # Adding a game
 
-A game takes a level from 1 to 10 and reports once when it ends. The app does the rest: choosing the level, saving the result and answers, moving the level, and showing progress. Use `src/games/robot-walk` as the example.
+A game takes a level from 1 to 10 and reports once when it ends. The app does the rest: choosing the level, saving the result and answers, moving the level, and showing progress.
 
 ## Steps
 
-1. Create `src/games/<id>/puzzle.ts` with the rules. Take randomness as an argument (`Rng`), so tests can check it. Put nothing from React here.
-2. Create `src/games/<id>/<Name>.tsx` with a default export that takes `GameProps`. Use `useRun`, `GameFrame` and `Feedback`, and `Options` for answer buttons.
-3. In `src/games/catalog.ts`, add `load: () => import("@/games/<id>/<Name>")` to the game. It stops showing as "Coming soon".
-4. Add tests to `tests/games.test.ts`: every puzzle can be solved and has one answer, at every level.
+1. Create `src/games/<id>/puzzle.ts` with a `PuzzleKind`. Take randomness as an argument (`Rng`), so tests can check it. Put nothing from React here.
+2. Create `src/games/<id>/<Name>.tsx` with a default export that takes `GameProps` and returns `<Climb>`. Write a `Board` that draws one puzzle.
+3. Add the game to `src/games/catalog.ts`, with its `grades` and what its first and last `levels` ask for. The catalogue page and the class lists read it from there.
+4. Add a recipe to `src/lib/ai/recipes.ts`, so Claude can write puzzles for it.
+5. Add the kind to `tests/climb.test.ts`: built-in puzzles must pass `fits` at every level.
 
-## Games with a question bank
+`src/games/word-soup` is a short example.
 
-Put the questions in `src/games/<id>/bank.ts`, in three bands: `middle`, `high` and `senior`. `bandFor(level)` picks the band.
+## A puzzle kind
 
-- Use `pickFresh(bank, seen, count)` to choose questions. `seen` comes in `GameProps` and lists what this student had in recent games.
-- Save the id as `detail.question` on each answer. That is how the next game knows what was seen. Never change a question's id.
-- For plain multiple choice, `Quiz` does all of this. `src/games/inference` is the shortest example.
+| Part | What it does |
+| --- | --- |
+| `ladder` | What each of the ten levels asks for. Students see it, so it must not give an answer away |
+| `builtIn` | A puzzle without AI, for a level |
+| `fits` | Whether a puzzle can be solved, has one answer and belongs at this level |
+| `key` | What makes two puzzles the same, so none comes back |
+
+- **Each level should ask for a new kind of thinking.** More items alone soon feels the same.
+- **Keep `fits` strict.** Claude's puzzles go through it on the server and again in the browser.
+- Work out the answer in code where you can. Let Claude write an answer only when it depends on words, and then give the recipe `checks`, so a second call has to solve the puzzle without seeing it.
+- `levels` in the catalogue must match the first and last steps of the `ladder`. A test checks this.
+
+## Games without AI
+
+When code can make endless puzzles, use `useClimb` on its own, as in `src/games/robot-walk`. Set `content: "generated"` in the catalogue.
+
+## Question banks
+
+Built-in questions live in `src/games/<id>/bank.ts`. `pickOne` takes what the student has not seen yet, from the bank nearest the level. Never change a question's id.
+
+## Missions
+
+The three missions share `src/games/mission`. `rules.ts` builds waves and instructions, `engine.ts` scores and moves the level, and `Mission.tsx` runs the waves. To add one, add a rule kind there, a schema for it in `src/lib/ai/schemas.ts` and a short prompt in `src/lib/ai/prompts.ts`.
+
+- Keep `isPlayable` strict. It is what stops a rule from Claude that nobody can solve.
+- Always give a built-in wave and hint, so the mission works without AI.
+- Students must never need a camera.
 
 ## Saving
 

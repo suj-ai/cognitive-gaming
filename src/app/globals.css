@@ -18,3 +18,37 @@
     font: var(--text-body);
   }
 }
+
+/* Missions. Shapes fall towards the docks, or pop up on the board. */
+@layer components {
+  @keyframes mission-fall {
+    from {
+      top: 10%;
+    }
+    to {
+      top: 58%;
+    }
+  }
+  @keyframes mission-pop {
+    from {
+      scale: 0.7;
+      opacity: 0;
+    }
+  }
+  .mission-fall {
+    top: 58%;
+    animation: mission-fall linear both;
+  }
+  .mission-pop {
+    animation: mission-pop 120ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mission-fall {
+      top: 34%;
+      animation: none;
+    }
+    .mission-pop {
+      animation: none;
+    }
+  }
+}

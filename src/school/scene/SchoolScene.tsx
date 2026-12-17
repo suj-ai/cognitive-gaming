@@ -14,7 +14,7 @@ import { palette } from "@/school/scene/palette";
 type View = "school" | "class" | "board";
 
 const VIEWS: Record<View, { eye: Point; target: Point }> = {
-  school: { eye: [0, 4.2, 19], target: [0, 4.4, 0] },
+  school: { eye: [0, 5.6, 23], target: [0, 5.4, 0] },
   /** From the front, so students' faces and names are visible. */
   class: { eye: [0, 6.4, -10.5], target: [0, 0.6, 1.6] },
   /** From behind the desks, facing the board and the coaches. */
@@ -59,7 +59,7 @@ function CameraRig({ view, panelOpen, reducedMotion }: { view: View; panelOpen: 
       ref={controls}
       makeDefault
       minDistance={5}
-      maxDistance={42}
+      maxDistance={56}
       minPolarAngle={0.5}
       maxPolarAngle={1.55}
       truckSpeed={0}
@@ -102,7 +102,7 @@ export default function SchoolScene({
       camera={{ fov: 50, near: 0.1, far: 140, position: VIEWS.school.eye }}
     >
       <color attach="background" args={[palette.sky]} />
-      <fog attach="fog" args={[palette.sky, 34, 78]} />
+      <fog attach="fog" args={[palette.sky, 44, 92]} />
       <hemisphereLight args={["#ffffff", "#c9b8f5", 2.2]} />
       <directionalLight
         position={[6, 11, 9]}

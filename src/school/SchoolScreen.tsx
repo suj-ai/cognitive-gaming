@@ -3,13 +3,13 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Component, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from "react";
 
 import { Button, Headline, IconButton, Logo, Notice, PetalLoader, assets } from "@/brand";
 import { ChatPanel } from "@/chat/ChatPanel";
 import { useChat } from "@/chat/useChat";
-import { errorMessage, isSampleSchool, studentStore } from "@/data";
-import { pickNextGame } from "@/games/catalog";
+import { errorMessage, isSampleSchool, studentStore, type Seated } from "@/data";
+import { findGame, gradesText, isFor, pickNextGame } from "@/games/catalog";
 import type { Game } from "@/games/types";
 import { getSkill, gradeName, SKILLS } from "@/lib/training/skills";
 import { GRADES, type Grade, type Room, type SkillId, type Student } from "@/lib/training/types";
@@ -48,7 +48,8 @@ const PANEL = "rounded-md bg-card p-5 shadow-float";
 const CHOICE =
   "min-h-11 rounded-md border border-line bg-card px-4 py-3 text-left text-ink shadow-card hover:border-violet-600 hover:bg-pill-ground focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-300";
 
-export function SchoolScreen() {
+/** `wantedId` is a game chosen in the catalogue. It opens once the student is seated. */
+export function SchoolScreen({ wantedId = null }: { wantedId?: string | null }) {
   const router = useRouter();
   const { view, choose, fallBackToList } = useSchoolView();
   const reducedMotion = useReducedMotion();
@@ -60,22 +61,38 @@ export function SchoolScreen() {
   /** True when the student signed in, rather than choosing a name with the class code. */
   const [login, setLogin] = useState(false);
   const [roomIndex, setRoomIndex] = useState(0);
-  const [askingGrade, setAskingGrade] = useState<Grade | null>(null);
+  /** The way in that is open: one grade's door, or a plain sign-in that finds the class by itself. */
+  const [askingGrade, setAskingGrade] = useState<Grade | "any" | null>(null);
   const [skill, setSkill] = useState<SkillId | null>(null);
   const [game, setGame] = useState<Game | null>(null);
   const [facingClass, setFacingClass] = useState(false);
   const [showProgress, setShowProgress] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [wanted, setWanted] = useState(() => findGame(wantedId));
+  /** A game from the catalogue that is for other grades. */
+  const [notForMe, setNotForMe] = useState<Game | null>(null);
+
+  const seat = (next: Student) => {
+    setStudent(next);
+    if (!wanted) return;
+    if (isFor(wanted, next.grade)) setGame(wanted);
+    else setNotForMe(wanted);
+    setWanted(null);
+    // A reload or the back button should not open it again.
+    router.replace("/school");
+  };
+  const onResume = useEffectEvent((found: Seated) => {
+    setRoom(found.room);
+    setLogin(found.login);
+    seat(found.student);
+  });
 
   useEffect(() => {
     let live = true;
     studentStore
       .resume()
-      .then((seat) => {
-        if (!live || !seat) return;
-        setRoom(seat.room);
-        setStudent(seat.student);
-        setLogin(seat.login);
+      .then((found) => {
+        if (live && found) onResume(found);
       })
       .catch((caught) => live && setError(errorMessage(caught)))
       .finally(() => live && setReady(true));
@@ -89,7 +106,7 @@ export function SchoolScreen() {
   const students = rooms[student ? Math.max(0, ownRoom) : Math.min(roomIndex, rooms.length - 1)];
   const onlineIds = useClassmates(room?.id ?? null, student?.id ?? null);
   const chat = useChat("student", student?.id ?? null);
-  const nextGame = useMemo(() => (student ? pickNextGame(student.sessions) : null), [student]);
+  const nextGame = useMemo(() => (student ? pickNextGame(student.sessions, student.grade) : null), [student]);
   const roomName = room ? gradeName(room.grade, room.section) : "";
 
   const board = student
@@ -103,7 +120,7 @@ export function SchoolScreen() {
     if (!room) return;
     setError(null);
     try {
-      setStudent(await studentStore.takeSeat(room, id));
+      seat(await studentStore.takeSeat(room, id));
       setFacingClass(false);
     } catch (caught) {
       setError(errorMessage(caught));
@@ -151,6 +168,14 @@ export function SchoolScreen() {
     <Notice status="needs-attention" title="That did not work" onClose={() => setError(null)}>
       {error}
     </Notice>
+  ) : notForMe ? (
+    <Notice status="information" title={`${notForMe.title} is for ${gradesText(notForMe)}`} onClose={() => setNotForMe(null)}>
+      Choose one of the games for your own grade.
+    </Notice>
+  ) : wanted && !student ? (
+    <Notice status="information" title={`Take your seat to play ${wanted.title}`} onClose={() => setWanted(null)}>
+      It is for {gradesText(wanted)}.
+    </Notice>
   ) : null;
 
   const roomPicker =
@@ -171,6 +196,8 @@ export function SchoolScreen() {
         ))}
       </div>
     ) : null;
+
+  const signInButton = isSampleSchool ? null : <Button onClick={() => setAskingGrade("any")}>Sign In</Button>;
 
   const chatButton = chat.member ? (
     <Button variant="charcoal" onClick={openChat}>
@@ -260,7 +287,10 @@ export function SchoolScreen() {
             {!room ? (
               <section className={`absolute bottom-6 left-1/2 z-30 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 text-center ${PANEL}`}>
                 <h1 className="heading-sm text-ink">Choose Your Class</h1>
-                <p className="body-sm text-ink-secondary">{isSampleSchool ? "You need the class code from your teacher." : "Sign in with the username from your teacher."}</p>
+                <p className="body-sm text-ink-secondary">
+                  {isSampleSchool ? "You need the class code from your teacher." : "Or sign in, and go straight to your own."}
+                </p>
+                {signInButton ? <div className="mt-4 flex justify-center pb-1">{signInButton}</div> : null}
               </section>
             ) : null}
             {student && !openSkill && !showChat ? (
@@ -300,6 +330,12 @@ export function SchoolScreen() {
             {!room ? (
               <>
                 <Headline as="h1" first="Choose Your Class," second="Then Take Your Seat" />
+                {signInButton ? (
+                  <div className="mt-6">
+                    <p className="body mb-4 text-ink-secondary">Have a username? Sign in, and go straight to your own class.</p>
+                    {signInButton}
+                  </div>
+                ) : null}
                 <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
                   {GRADES.map((grade) => (
                     <button key={grade} type="button" className={CHOICE} onClick={() => setAskingGrade(grade)}>
@@ -369,12 +405,12 @@ export function SchoolScreen() {
 
       {askingGrade ? (
         <SeatDialog
-          grade={askingGrade}
+          grade={askingGrade === "any" ? null : askingGrade}
           onClose={() => setAskingGrade(null)}
-          onSeated={(seat) => {
-            setRoom(seat.room);
-            setStudent(seat.student);
-            setLogin(seat.login);
+          onSeated={(found) => {
+            setRoom(found.room);
+            setLogin(found.login);
+            seat(found.student);
             setFacingClass(false);
             setAskingGrade(null);
           }}

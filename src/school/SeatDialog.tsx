@@ -15,14 +15,15 @@ export function SeatDialog({
   onOpen,
   onClose,
 }: {
-  grade: Grade;
+  /** Null when the student signs in without choosing a class first. The login knows it. */
+  grade: Grade | null;
   onSeated: (seat: Seated) => void;
   onOpen: (room: Room) => void;
   onClose: () => void;
 }) {
   const [useCode, setUseCode] = useState(isSampleSchool);
   return (
-    <Dialog open title={useCode ? `Open ${gradeName(grade)}` : "Sign In to Class"} onClose={onClose}>
+    <Dialog open title={useCode ? (grade ? `Open ${gradeName(grade)}` : "Open Your Class") : "Sign In to Class"} onClose={onClose}>
       {useCode ? <CodeForm grade={grade} onOpen={onOpen} /> : <SignInForm onSeated={onSeated} />}
       {isSampleSchool ? null : (
         <button
@@ -82,8 +83,8 @@ function SignInForm({ onSeated }: { onSeated: (seat: Seated) => void }) {
 }
 
 /** Asks for the class code, which is what lets a student see the names in a class. */
-function CodeForm({ grade, onOpen }: { grade: Grade; onOpen: (room: Room) => void }) {
-  const [code, setCode] = useState(isSampleSchool ? sampleCode(grade) : "");
+function CodeForm({ grade, onOpen }: { grade: Grade | null; onOpen: (room: Room) => void }) {
+  const [code, setCode] = useState(isSampleSchool && grade ? sampleCode(grade) : "");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 

@@ -4,6 +4,8 @@ import { SchoolScreen } from "@/school/SchoolScreen";
 
 export const metadata: Metadata = { title: "School" };
 
-export default function SchoolPage() {
-  return <SchoolScreen />;
+/** `/school?game=robot-walk` opens that game once the student is seated. */
+export default async function SchoolPage({ searchParams }: PageProps<"/school">) {
+  const { game } = await searchParams;
+  return <SchoolScreen wantedId={typeof game === "string" ? game : null} />;
 }

@@ -72,4 +72,9 @@ export function useRun({
   return { index, total, lastCorrect, submit, next, startClock };
 }
 
-export type Run = ReturnType<typeof useRun>;
+export type Run = ReturnType<typeof useRun> & {
+  /** The level of this round, in games where it moves. */
+  level?: number;
+  /** Says that the next round is harder or easier. Set once this one is answered. */
+  levelNote?: string;
+};

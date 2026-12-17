@@ -22,8 +22,10 @@ const playedThisWeek = (student: Student, now: number) =>
 export function ClassPanel({
   entry,
   onChange,
+  onReport,
 }: {
   entry: StaffClass;
+  onReport: (studentId: string) => void;
   onChange: (work: () => Promise<void>, done: string) => Promise<boolean>;
 }) {
   const [now] = useState(() => Date.now());
@@ -138,7 +140,17 @@ export function ClassPanel({
                     {student.xp} XP
                   </span>
                 </span>
-                <span className="flex items-center gap-3">
+                <span className="flex flex-wrap items-center gap-x-3">
+                  {student.sessions.length > 0 ? (
+                    <button
+                      type="button"
+                      className={TEXT_BUTTON}
+                      aria-label={`Report for ${student.name}`}
+                      onClick={() => onReport(student.id)}
+                    >
+                      Report
+                    </button>
+                  ) : null}
                   {isSampleSchool ? null : (
                     <button
                       type="button"

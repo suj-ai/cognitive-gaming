@@ -25,3 +25,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## MediaPipe
+
+Hand control uses `@mediapipe/tasks-vision` and the Hand Landmarker model in `public/vision/hand_landmarker.task`, by Google. The two photos in `tests/e2e/hands` are MediaPipe's own test images. All are under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).

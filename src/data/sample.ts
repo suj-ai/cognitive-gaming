@@ -8,18 +8,18 @@ import {
   type StaffStudent,
   type StudentStore,
 } from "@/data/types";
-import { gamesFor } from "@/games/catalog";
+import { gamesFor, isOwnGame, missionFor } from "@/games/catalog";
 import { questionsIn } from "@/games/questions";
-import { toSession } from "@/lib/training/progression";
+import { clampLevel, startingLevel, toSession } from "@/lib/training/progression";
 import { gradeName, SKILLS } from "@/lib/training/skills";
-import { GRADES, type Grade, type Room, type Session } from "@/lib/training/types";
+import { GRADES, type Grade, type InputKind, type Metrics, type Room, type Session, type SkillId } from "@/lib/training/types";
 
 /**
  * A made-up school kept in this browser, so the app works before Supabase is
  * connected. Names and results are invented.
  */
 
-const STORAGE_KEY = "ur-cognitive.sample.v1";
+const STORAGE_KEY = "ur-cognitive.sample.v2";
 const NAMES = ["Aarav", "Diya", "Ishaan", "Kavya", "Meera", "Nikhil", "Riya", "Rohan", "Sara", "Vihaan", "Zoya", "Dev"];
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -35,17 +35,77 @@ const seenKey = (studentId: string, gameId: string) => `${studentId}/${gameId}`;
 
 export const sampleCode = (grade: Grade) => `GRADE${grade}AA`;
 
+/** The puzzle games a grade has for a skill, or its mission where that is all there is. */
+function sampleGames(skill: SkillId, grade: Grade) {
+  const games = gamesFor(skill, grade);
+  const puzzles = games.filter((game) => !game.mission);
+  return puzzles.length > 0 ? puzzles : games;
+}
+
+/** A made-up run of missions that tells a story: some climb, some tire, some rush. */
+function inventMissions(seed: number, grade: Grade, now: number): Session[] {
+  const game = missionFor(grade);
+  if (!game || seed % 4 === 3) return [];
+  const rushing = seed % 3 === 1;
+  const count = 4 + (seed % 3);
+  let level = Math.max(1, grade - 5);
+  return Array.from({ length: count }, (_, index) => {
+    const wobble = (seed * 13 + index * 29) % 11;
+    const start = level;
+    const top = Math.min(10, start + 1 + (wobble % 2));
+    const end = rushing && index % 2 === 1 ? Math.max(1, start - 1) : Math.min(10, start + (index % 2));
+    level = end;
+    const accuracy = (rushing ? 66 : 76) + wobble;
+    const metrics: Metrics = {
+      processingSpeedMs: 1500 - index * 60 + wobble * 14 - grade * 40,
+      rtVariability: Math.round(((rushing ? 0.3 : 0.22) + wobble / 200 + (rushing && index === count - 1 ? 0.14 : 0)) * 100) / 100,
+      selectiveAttention: accuracy - 12 + (wobble % 5),
+      impulseControl: (rushing ? 52 : 84) + wobble,
+      endurance: (seed % 5 === 0 ? 68 : 90) + (wobble % 10),
+      input: (["drag", "tap", "keys"] satisfies InputKind[])[seed % 3],
+      levels: [
+        { level: start, right: 15 + (wobble % 4), total: 24 },
+        { level: top, right: 14 + (wobble % 5), total: 24 },
+      ],
+    };
+    const finished = now - (count - 1 - index) * 3 * DAY - (seed % 4) * DAY;
+    return toSession({
+      id: `sample-mission-${grade}-${seed}-${index}`,
+      gameId: game.id,
+      skill: game.skill,
+      level: start,
+      startedAt: new Date(finished - 200_000).toISOString(),
+      finishedAt: new Date(finished).toISOString(),
+      result: {
+        score: 380,
+        accuracy,
+        bestStreak: 5 + (wobble % 5),
+        summary: "Sample result.",
+        trials: [],
+        metrics,
+        path: [
+          { at: 0, level: start, reason: "start" },
+          { at: 14, level: top, reason: "fast-accurate" },
+          ...(end === top ? [] : [{ at: 33, level: end, reason: "mistakes" as const }]),
+        ],
+      },
+    });
+  }).reverse();
+}
+
 /** The same made-up results for the same student every time. */
 function inventSessions(seed: number, grade: Grade, now: number): Session[] {
   const count = seed % 4 === 3 ? 0 : 3 + (seed % 5);
   return Array.from({ length: count }, (_, index) => {
     const skill = SKILLS[(seed + index) % SKILLS.length];
+    const games = sampleGames(skill.id, grade);
+    const game = games[index % games.length];
     const finished = now - index * 2 * DAY - (seed % 9) * DAY;
     return toSession({
       id: `sample-${grade}-${seed}-${index}`,
-      gameId: gamesFor(skill.id)[index % 2].id,
+      gameId: game.id,
       skill: skill.id,
-      level: Math.max(1, grade - 5 + ((seed + index) % 3) - 1),
+      level: clampLevel(startingLevel(grade, isOwnGame(game)) + ((seed + index) % 3) - 1),
       startedAt: new Date(finished - 150_000).toISOString(),
       finishedAt: new Date(finished).toISOString(),
       result: {
@@ -62,7 +122,10 @@ function inventSessions(seed: number, grade: Grade, now: number): Session[] {
 function createSample(now: number): Saved {
   const classes = GRADES.map((grade): StaffClass => {
     const students = NAMES.slice(0, 8 + (grade % 5)).map((name, index): StaffStudent => {
-      const sessions = inventSessions(grade * 3 + index, grade, now);
+      const seed = grade * 3 + index;
+      const sessions = [...inventMissions(seed, grade, now), ...inventSessions(seed, grade, now)].sort((a, b) =>
+        b.finishedAt.localeCompare(a.finishedAt),
+      );
       return {
         id: `sample-${grade}-${name.toLowerCase()}`,
         name,
@@ -78,6 +141,8 @@ function createSample(now: number): Saved {
   return { school: { name: "Sample School", classes }, seat: null };
 }
 
+const byGrade = (a: StaffClass, b: StaffClass) => a.grade - b.grade || a.section.localeCompare(b.section);
+
 let memory: Saved | null = null;
 
 function load(): Saved {
@@ -88,7 +153,14 @@ function load(): Saved {
   } catch {
     // Storage can be blocked or damaged. Start again with a fresh sample.
   }
-  memory ??= createSample(Date.now());
+  const fresh = createSample(Date.now());
+  memory ??= fresh;
+  // Samples saved before Grades 1 to 5 were added get those classes, and keep the rest.
+  const missing = fresh.school.classes.filter(({ id }) => !memory!.school.classes.some((entry) => entry.id === id));
+  if (missing.length > 0) {
+    const classes = [...memory.school.classes, ...missing].sort(byGrade);
+    memory = { ...memory, school: { ...memory.school, classes } };
+  }
   return memory;
 }
 
@@ -183,9 +255,7 @@ export const sampleStaffStore: StaffStore = {
     }
     const id = crypto.randomUUID();
     const entry: StaffClass = { id, grade, section, code: id.slice(0, 8).toUpperCase(), students: [] };
-    const classes = [...saved.school.classes, entry].sort(
-      (a, b) => a.grade - b.grade || a.section.localeCompare(b.section),
-    );
+    const classes = [...saved.school.classes, entry].sort(byGrade);
     save({ ...saved, school: { ...saved.school, classes } });
   },
 

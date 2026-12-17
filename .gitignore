@@ -1,6 +1,8 @@
 node_modules/
 .next/
 out/
+# Copied from node_modules by scripts/sync-vision.mjs
+public/vision/wasm/
 next-env.d.ts
 *.tsbuildinfo
 .env

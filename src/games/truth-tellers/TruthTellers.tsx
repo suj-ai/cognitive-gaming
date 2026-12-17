@@ -2,24 +2,27 @@
 
 import { useState } from "react";
 
+import { useClimb } from "@/games/climb/useClimb";
 import { Feedback, GameFrame } from "@/games/GameFrame";
 import { Options } from "@/games/Options";
 import { buildTruthRound, type TruthRound } from "@/games/truth-tellers/puzzle";
 import type { GameProps } from "@/games/types";
-import { useRun, type Run } from "@/games/useRun";
+import type { Run } from "@/games/useRun";
 
-const ROUNDS = 5;
+const ROUNDS = 6;
 
 export default function TruthTellers({ level, onFinish }: GameProps) {
-  const [rounds] = useState(() => Array.from({ length: ROUNDS }, () => buildTruthRound(level)));
-  const run = useRun({
-    total: rounds.length,
+  const { run, round } = useClimb({
+    total: ROUNDS,
+    start: level,
+    first: () => buildTruthRound(level),
+    make: buildTruthRound,
     onFinish,
-    summarize: (correct) => `Found the liars in ${correct} of ${rounds.length} groups.`,
+    summarize: (correct) => `Found the liars in ${correct} of ${ROUNDS} groups.`,
   });
   return (
     <GameFrame run={run} rule="Each person either always tells the truth or always lies">
-      <Puzzle key={run.index} round={rounds[run.index]} run={run} />
+      <Puzzle key={run.index} round={round} run={run} />
     </GameFrame>
   );
 }

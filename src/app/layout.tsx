@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Cogni Space School | UR Health", template: "%s | UR Health" },
-  description: "Cognitive training games for students in Grades 6 to 12, inside a 3D school.",
+  description: "Cognitive training games for students in Grades 1 to 12, inside a 3D school.",
   icons: { icon: assets.symbol },
 };
 

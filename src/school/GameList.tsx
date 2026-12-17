@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon, SkillTag } from "@/brand";
-import { gamesFor } from "@/games/catalog";
+import { gamesFor, isOwnGame } from "@/games/catalog";
 import type { Game } from "@/games/types";
 import { currentLevel } from "@/lib/training/progression";
 import type { SkillId, Student } from "@/lib/training/types";
@@ -10,7 +10,7 @@ import type { SkillId, Student } from "@/lib/training/types";
 export function GameList({ skill, student, onPlay }: { skill: SkillId; student: Student; onPlay: (game: Game) => void }) {
   return (
     <ul className="space-y-3">
-      {gamesFor(skill).map((game) => (
+      {gamesFor(skill, student.grade).map((game) => (
         <li key={game.id}>
           <button
             type="button"
@@ -20,10 +20,11 @@ export function GameList({ skill, student, onPlay }: { skill: SkillId; student: 
           >
             <span>
               <span className="title block text-ink">{game.title}</span>
+              {isOwnGame(game) ? <span className="label block text-violet-600">Made for Grade {student.grade}</span> : null}
               <span className="body-sm block text-ink-muted">{game.description}</span>
               {game.load ? (
                 <span className="label mt-1 block text-violet-600">
-                  Level {currentLevel(student, game.id)}, about {game.minutes} minutes
+                  Level {currentLevel(student, game.id, isOwnGame(game))}, about {game.minutes} minutes
                 </span>
               ) : null}
             </span>

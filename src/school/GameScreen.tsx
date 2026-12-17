@@ -4,6 +4,7 @@ import { useEffect, useState, type ComponentType } from "react";
 
 import { Button, DoneMark, IconButton, Notice, PetalLoader } from "@/brand";
 import { errorMessage, studentStore } from "@/data";
+import { isOwnGame } from "@/games/catalog";
 import { questionsIn } from "@/games/questions";
 import type { Game, GameProps } from "@/games/types";
 import { currentLevel, toSession } from "@/lib/training/progression";
@@ -28,7 +29,7 @@ export function GameScreen({
   const [Play, setPlay] = useState<ComponentType<GameProps> | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [seen, setSeen] = useState<string[]>([]);
-  const [level, setLevel] = useState(() => currentLevel(student, game.id));
+  const [level, setLevel] = useState(() => currentLevel(student, game.id, isOwnGame(game)));
   const [round, setRound] = useState(0);
   const [finished, setFinished] = useState<Finished | null>(null);
   const [save, setSave] = useState<SaveState>({ status: "saving" });
@@ -93,12 +94,12 @@ export function GameScreen({
 
   return (
     <div className="fixed inset-0 z-40 overflow-y-auto bg-wash" style={{ background: "var(--gradient-wash)" }}>
-      <div className="mx-auto max-w-4xl px-5 py-6 sm:py-10">
+      <div className={`mx-auto px-5 py-6 sm:py-10 ${game.mission && !finished ? "max-w-6xl" : "max-w-4xl"}`}>
         <header className="mb-6 flex items-start justify-between gap-4">
           <div>
             <h1 className="heading-md text-ink">{game.title}</h1>
             <p className="body-sm text-ink-muted">
-              {getSkill(game.skill).name}, level {level}
+              {getSkill(game.skill).name}, starting at level {level}
             </p>
           </div>
           <IconButton icon="close" label="Back to class" onClick={onClose} />
@@ -114,7 +115,14 @@ export function GameScreen({
             Check the connection. Saved results are safe.
           </Notice>
         ) : Play ? (
-          <Play key={round} level={level} seen={seen} onFinish={finish} />
+          <Play
+            key={round}
+            level={level}
+            seen={seen}
+            grade={student.grade}
+            history={student.sessions.filter((session) => session.gameId === game.id)}
+            onFinish={finish}
+          />
         ) : (
           <div className="flex justify-center py-24">
             <PetalLoader space="cogni" label={`Opening ${game.title}`} />

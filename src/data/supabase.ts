@@ -10,7 +10,7 @@ const RECENT_SESSIONS = 200;
 /** Enough games to go through any question bank before it repeats. */
 const SEEN_SESSIONS = 5;
 const SESSION_COLUMNS =
-  "id, game_id, skill, level, next_level, score, accuracy, avg_response_ms, best_streak, xp, summary, started_at, finished_at";
+  "id, game_id, skill, level, next_level, score, accuracy, avg_response_ms, best_streak, xp, summary, started_at, finished_at, metrics, path";
 
 type SessionRow = {
   id: string;
@@ -26,6 +26,8 @@ type SessionRow = {
   summary: string;
   started_at: string;
   finished_at: string;
+  metrics: unknown;
+  path: unknown;
 };
 
 const toSession = (row: SessionRow): Session => ({
@@ -42,6 +44,8 @@ const toSession = (row: SessionRow): Session => ({
   summary: row.summary,
   startedAt: row.started_at,
   finishedAt: row.finished_at,
+  metrics: row.metrics as Session["metrics"],
+  path: row.path as Session["path"],
 });
 
 /** Messages raised by our own database functions are written for people. Others are not. */

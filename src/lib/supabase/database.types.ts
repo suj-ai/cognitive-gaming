@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "chat_cheers": {
+            "ai_calls": {
+                  Row: {
+                    "calls": number,"hour": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "calls"?: number,"hour": string,"user_id": string
+                  }
+                  Update: {
+                    "calls"?: number,"hour"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"chat_cheers": {
                   Row: {
                     "message_id": string,"user_id": string
                   }
@@ -129,14 +143,14 @@ isOneToOne: false
                   ]
                 },"game_sessions": {
                   Row: {
-                    "accuracy": number,"avg_response_ms": number | null,"best_streak": number,"finished_at": string,"game_id": string,"id": string,"level": number,"next_level": number,"score": number,"skill": Database["public"]['Enums']["skill"],"started_at": string,"student_id": string,"summary": string,"xp": number
+                    "accuracy": number,"avg_response_ms": number | null,"best_streak": number,"finished_at": string,"game_id": string,"id": string,"level": number,"metrics": Json | null,"next_level": number,"path": Json | null,"score": number,"skill": Database["public"]['Enums']["skill"],"started_at": string,"student_id": string,"summary": string,"xp": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "accuracy": number,"avg_response_ms"?: number | null,"best_streak"?: number,"finished_at"?: string,"game_id": string,"id": string,"level": number,"next_level": number,"score": number,"skill": Database["public"]['Enums']["skill"],"started_at": string,"student_id": string,"summary"?: string,"xp": number
+                    "accuracy": number,"avg_response_ms"?: number | null,"best_streak"?: number,"finished_at"?: string,"game_id": string,"id": string,"level": number,"metrics"?: Json | null,"next_level": number,"path"?: Json | null,"score": number,"skill": Database["public"]['Enums']["skill"],"started_at": string,"student_id": string,"summary"?: string,"xp": number
                   }
                   Update: {
-                    "accuracy"?: number,"avg_response_ms"?: number | null,"best_streak"?: number,"finished_at"?: string,"game_id"?: string,"id"?: string,"level"?: number,"next_level"?: number,"score"?: number,"skill"?: Database["public"]['Enums']["skill"],"started_at"?: string,"student_id"?: string,"summary"?: string,"xp"?: number
+                    "accuracy"?: number,"avg_response_ms"?: number | null,"best_streak"?: number,"finished_at"?: string,"game_id"?: string,"id"?: string,"level"?: number,"metrics"?: Json | null,"next_level"?: number,"path"?: Json | null,"score"?: number,"skill"?: Database["public"]['Enums']["skill"],"started_at"?: string,"student_id"?: string,"summary"?: string,"xp"?: number
                   }
                   Relationships: [
                     {
@@ -301,6 +315,9 @@ isOneToOne: false
           Functions: {
             "cheer_message":
 { Args: { "cheering": boolean,"message": string }; Returns: undefined
+                           },
+"claim_ai_call":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "create_school":
 { Args: { "school_name": string }; Returns: string

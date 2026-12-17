@@ -1,4 +1,4 @@
--- Sample school: Grades 6 to 12, with a login for every teacher and student.
+-- Sample school: Grades 1 to 12, with a login for every teacher and student.
 -- Every name is made up. Safe to run more than once.
 --
 -- Students sign in at /school  with a username such as riya.8a
@@ -11,7 +11,7 @@ on conflict do nothing;
 insert into public.classes (id, school_id, grade, section, join_code)
 select ('00000000-0000-4000-8000-0000000000' || lpad(grade::text, 2, '0'))::uuid,
   '00000000-0000-4000-8000-000000000001', grade, 'A', 'GRADE' || grade || 'AA'
-from generate_series(6, 12) as grade
+from generate_series(1, 12) as grade
 on conflict do nothing;
 
 -- The same class sizes as the sample school in src/data/sample.ts.
@@ -32,6 +32,11 @@ order by c.grade, s.display_name;
 insert into public.staff (user_id, school_id, role, display_name)
 select private.create_login(t.address, 'Flyers@123', 'staff'), '00000000-0000-4000-8000-000000000001', 'teacher', t.name
 from (values
+  ('teacher.1a@cognispace.example', 'Ms Nisha'),
+  ('teacher.2a@cognispace.example', 'Mr Sameer'),
+  ('teacher.3a@cognispace.example', 'Ms Grace'),
+  ('teacher.4a@cognispace.example', 'Mr Vivek'),
+  ('teacher.5a@cognispace.example', 'Ms Tara'),
   ('teacher.6a@cognispace.example', 'Ms Anita'),
   ('teacher.7a@cognispace.example', 'Mr Rahul'),
   ('teacher.8a@cognispace.example', 'Ms Fatima'),

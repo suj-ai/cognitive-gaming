@@ -1,8 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { Button, Headline, Logo, PetalCover, assets, tokens } from "@/brand";
 import { SiteNav } from "@/app/SiteNav";
-import { gamesFor } from "@/games/catalog";
+import { GAMES, gamesFor, isOwnGame } from "@/games/catalog";
 import { SKILLS } from "@/lib/training/skills";
 
 export default function HomePage() {
@@ -34,8 +35,8 @@ export default function HomePage() {
                 <Button variant="hero" size="lg" icon="arrow" href="/school">
                   Enter the School
                 </Button>
-                <Button variant="charcoal" size="lg" href="/staff">
-                  Staff Room
+                <Button variant="charcoal" size="lg" href="/games">
+                  See All Games
                 </Button>
               </div>
             </div>
@@ -45,7 +46,7 @@ export default function HomePage() {
         <section className="mx-auto max-w-(--page-max) px-5 py-24 md:px-10 lg:px-20">
           <Headline first="Five Skills," second="One Classroom" />
           <p className="body-lg mt-4 max-w-2xl text-ink-secondary">
-            Levels move with each student, so every game stays a fair challenge.
+            Levels climb while a student plays, and the puzzles are new every time.
           </p>
           <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
             {SKILLS.map((skill) => (
@@ -62,6 +63,23 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="mx-auto max-w-(--page-max) px-5 pb-24 md:px-10 lg:px-20">
+          <Headline first="Grades 1 to 12," second="A Game Made for Each" />
+          <ol className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {GAMES.filter(isOwnGame).map((game) => (
+              <li key={game.id}>
+                <Link
+                  href={`/games?grade=${game.grades[0]}`}
+                  className="block h-full rounded-md border border-line bg-card p-5 shadow-card hover:border-violet-600 hover:bg-pill-ground focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet-300"
+                >
+                  <span className="label block text-violet-600">Grade {game.grades[0]}</span>
+                  <span className="title mt-1 block text-ink">{game.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section className="mx-auto grid max-w-(--page-max) items-center gap-10 px-5 pb-24 md:px-10 lg:grid-cols-2 lg:px-20">

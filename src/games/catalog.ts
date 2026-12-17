@@ -1,14 +1,235 @@
 import type { Game } from "@/games/types";
-import type { Session, SkillId } from "@/lib/training/types";
+import { GRADES, type Grade, type Session, type SkillId } from "@/lib/training/types";
 
-/** Every game, grouped by skill. A game without `load` shows as "Coming soon". See docs/adding-a-game.md. */
+const range = (first: Grade, last: Grade): readonly Grade[] => GRADES.filter((grade) => grade >= first && grade <= last);
+
+/** Every game. A game without `load` shows as "Coming soon". See docs/adding-a-game.md. */
 export const GAMES: readonly Game[] = [
+  // One mission for each stage of school. They come first, so they are what a new student starts with.
+  {
+    id: "shape-dock",
+    title: "Shape Dock",
+    skill: "focus",
+    description: "Move falling shapes to the right dock, and leave the decoys. Play by touch, keys or hand.",
+    minutes: 4,
+    mission: true,
+    grades: range(1, 8),
+    levels: ["Two docks, and plenty of time", "Four docks, and shapes that fall fast"],
+    content: "claude",
+    load: () => import("@/games/shape-dock/ShapeDock"),
+  },
+  {
+    id: "signal-switch",
+    title: "Signal Switch",
+    skill: "focus",
+    description: "Catch the right signals fast, then let the rule go when it changes.",
+    minutes: 3,
+    mission: true,
+    grades: [9, 10],
+    levels: ["Catch one color or one shape", "Three features at once, among clutter"],
+    content: "claude",
+    load: () => import("@/games/signal-switch/SignalSwitch"),
+  },
+  {
+    id: "echo-lab",
+    title: "Echo Lab",
+    skill: "memory",
+    description: "Hold a moving chain of shapes in mind and spot every echo.",
+    minutes: 3,
+    mission: true,
+    grades: [11, 12],
+    levels: ["Match the shape just before", "Match shape and color from three steps back"],
+    content: "claude",
+    load: () => import("@/games/echo-lab/EchoLab"),
+  },
+  // One game made for each grade. They come next, in grade order.
+  {
+    id: "pattern-parade",
+    title: "Pattern Parade",
+    skill: "logic",
+    description: "Find the shape that is missing from the row.",
+    minutes: 4,
+    grades: [1],
+    levels: ["Two shapes take turns", "Shapes and colors follow two patterns at once"],
+    content: "claude",
+    load: () => import("@/games/pattern-parade/PatternParade"),
+  },
+  {
+    id: "word-soup",
+    title: "Word Soup",
+    skill: "verbal",
+    description: "Read the clue and build the word from its letters.",
+    minutes: 4,
+    grades: [2],
+    levels: ["Three letters", "Eight letters, three extra"],
+    content: "claude",
+    load: () => import("@/games/word-soup/WordSoup"),
+  },
+  {
+    id: "market-day",
+    title: "Market Day",
+    skill: "logic",
+    description: "Fill a basket that costs exactly the coins you have.",
+    minutes: 5,
+    grades: [3],
+    levels: ["Two things, up to 5 coins each", "Five things, up to 99 coins"],
+    content: "claude",
+    load: () => import("@/games/market-day/MarketDay"),
+  },
+  {
+    id: "mirror-garden",
+    title: "Mirror Garden",
+    skill: "spatial",
+    description: "Plant the other half of the garden so that it mirrors the first.",
+    minutes: 5,
+    grades: [4],
+    levels: ["Mirror three flowers, side to side", "A half turn, which is not a mirror"],
+    content: "claude",
+    load: () => import("@/games/mirror-garden/MirrorGarden"),
+  },
+  {
+    id: "case-notes",
+    title: "Case Notes",
+    skill: "memory",
+    description: "Read a detective's notes, then answer from memory.",
+    minutes: 5,
+    grades: [5],
+    levels: ["Three notes. Who did it?", "Eight notes"],
+    content: "claude",
+    load: () => import("@/games/case-notes/CaseNotes"),
+  },
+  {
+    id: "balance-lab",
+    title: "Balance Lab",
+    skill: "logic",
+    description: "Read level scales like equations and find what one shape weighs.",
+    minutes: 5,
+    grades: [6],
+    levels: ["One shape on one scale", "Combine three scales, with shapes on both sides"],
+    content: "claude",
+    load: () => import("@/games/balance-lab/BalanceLab"),
+  },
+  {
+    id: "claim-sorter",
+    title: "Claim Sorter",
+    skill: "verbal",
+    description: "Tell facts, opinions, claims and evidence apart.",
+    minutes: 5,
+    grades: [7],
+    levels: ["Fact or opinion? Four sentences", "Judge six pieces of evidence"],
+    content: "claude",
+    load: () => import("@/games/claim-sorter/ClaimSorter"),
+  },
+  {
+    id: "data-detective",
+    title: "Data Detective",
+    skill: "logic",
+    description: "Study a chart and find the one statement that is true.",
+    minutes: 6,
+    grades: [8],
+    levels: ["Read which bar is highest and lowest", "What would happen if a bar changed?"],
+    content: "claude",
+    load: () => import("@/games/data-detective/DataDetective"),
+  },
+  {
+    id: "chain-reaction",
+    title: "Chain Reaction",
+    skill: "logic",
+    description: "Change one thing in a system and follow what happens to the rest.",
+    minutes: 5,
+    grades: [9],
+    levels: ["Two links in a chain", "Eight things in one web"],
+    content: "claude",
+    load: () => import("@/games/chain-reaction/ChainReaction"),
+  },
+  {
+    id: "flaw-finder",
+    title: "Flaw Finder",
+    skill: "verbal",
+    description: "Find the step that does not hold in an argument that sounds fine.",
+    minutes: 6,
+    grades: [10],
+    levels: ["Short arguments with one big flaw", "Subtle statistics in a convincing text"],
+    content: "claude",
+    load: () => import("@/games/flaw-finder/FlawFinder"),
+  },
+  {
+    id: "plan-ahead",
+    title: "Plan Ahead",
+    skill: "focus",
+    description: "Weigh chances and results, and choose the plan that pays off over time.",
+    minutes: 6,
+    grades: [11],
+    levels: ["A sure thing or a half chance", "Four plans with up to four results"],
+    content: "claude",
+    load: () => import("@/games/plan-ahead/PlanAhead"),
+  },
+  {
+    id: "evidence-board",
+    title: "Evidence Board",
+    skill: "logic",
+    description: "Judge what a study really shows, and what would change your mind.",
+    minutes: 7,
+    grades: [12],
+    levels: ["Find what supports a claim", "Research at the edge of what is known"],
+    content: "claude",
+    load: () => import("@/games/evidence-board/EvidenceBoard"),
+  },
+  // Games for the youngest students.
+  {
+    id: "treasure-shelf",
+    title: "Treasure Shelf",
+    skill: "memory",
+    description: "Look at the shelf, then say what changed.",
+    minutes: 4,
+    grades: range(1, 4),
+    levels: ["Three treasures. Which one is gone?", "Where did nine treasures stand?"],
+    content: "claude",
+    load: () => import("@/games/treasure-shelf/TreasureShelf"),
+  },
+  {
+    id: "twist-match",
+    title: "Twist and Match",
+    skill: "spatial",
+    description: "Find the same piece after it has been turned.",
+    minutes: 4,
+    grades: range(1, 3),
+    levels: ["Three squares. Find the same piece, turned", "Nine squares"],
+    content: "claude",
+    load: () => import("@/games/twist-match/TwistMatch"),
+  },
+  {
+    id: "word-pals",
+    title: "Word Pals",
+    skill: "verbal",
+    description: "Rhymes, opposites and words that belong together.",
+    minutes: 4,
+    grades: range(1, 5),
+    levels: ["Words that rhyme", "Words with two meanings"],
+    content: "claude",
+    load: () => import("@/games/word-pals/WordPals"),
+  },
+  {
+    id: "who-is-it",
+    title: "Who Is It?",
+    skill: "logic",
+    description: "Use the clues to find the one that fits.",
+    minutes: 4,
+    grades: range(2, 4),
+    levels: ["Four suspects, one clue", "Twelve suspects, five clues, and no easy ones"],
+    content: "claude",
+    load: () => import("@/games/who-is-it/WhoIsIt"),
+  },
+  // Games that several grades share.
   {
     id: "secret-keeper",
     title: "Secret Keeper",
     skill: "memory",
     description: "Follow who saw what, then say what each person believes.",
     minutes: 3,
+    grades: range(3, 8),
+    levels: ["One secret and one person who missed it", "Tricks, lies and who believes what"],
+    content: "generated",
     load: () => import("@/games/secret-keeper/SecretKeeper"),
   },
   {
@@ -17,6 +238,9 @@ export const GAMES: readonly Game[] = [
     skill: "memory",
     description: "Keep a plan in mind while you are busy with something else.",
     minutes: 2,
+    grades: range(6, 12),
+    levels: ["One errand to remember while sorting", "Three errands, and half the time"],
+    content: "generated",
     load: () => import("@/games/errand-runner/ErrandRunner"),
   },
   {
@@ -24,7 +248,10 @@ export const GAMES: readonly Game[] = [
     title: "Truth Tellers",
     skill: "logic",
     description: "Some people always lie. Work out who from what they say.",
-    minutes: 4,
+    minutes: 5,
+    grades: range(7, 12),
+    levels: ["Three people, and one liar", "Four people, and nobody says how many lie"],
+    content: "generated",
     load: () => import("@/games/truth-tellers/TruthTellers"),
   },
   {
@@ -33,6 +260,9 @@ export const GAMES: readonly Game[] = [
     skill: "logic",
     description: "Design your own tests to find out what switches on the lamp.",
     minutes: 4,
+    grades: range(5, 9),
+    levels: ["Three switches and simple rules", "Six switches, and no spare tests"],
+    content: "generated",
     load: () => import("@/games/mystery-machine/MysteryMachine"),
   },
   {
@@ -41,6 +271,9 @@ export const GAMES: readonly Game[] = [
     skill: "logic",
     description: "Solve ordering and deduction puzzles from a few clues.",
     minutes: 4,
+    grades: range(6, 12),
+    levels: ["Two clues in a row", "Many clues, and nothing to spare"],
+    content: "claude",
     load: () => import("@/games/deduction/Deduction"),
   },
   {
@@ -49,6 +282,9 @@ export const GAMES: readonly Game[] = [
     skill: "focus",
     description: "Collect just enough evidence, then decide. Not too soon, not too late.",
     minutes: 2,
+    grades: range(6, 10),
+    levels: ["Jars that are easy to tell apart", "Jars that are close, and few marbles to spare"],
+    content: "generated",
     load: () => import("@/games/two-jars/TwoJars"),
   },
   {
@@ -57,14 +293,20 @@ export const GAMES: readonly Game[] = [
     skill: "focus",
     description: "Answer, then say how sure you are. Knowing what you know scores most.",
     minutes: 2,
+    grades: range(6, 12),
+    levels: ["Facts most people have heard", "Facts few people know"],
+    content: "claude",
     load: () => import("@/games/sure-or-not/SureOrNot"),
   },
   {
     id: "gear-works",
     title: "Gear Works",
     skill: "spatial",
-    description: "Follow the motion through gears and belts to the last wheel.",
-    minutes: 2,
+    description: "Count turns through gears and belts, spot jams and work backwards.",
+    minutes: 4,
+    grades: range(5, 12),
+    levels: ["Two or three gears. Which way does the last one turn?", "Seven gears, and two rules at once"],
+    content: "claude",
     load: () => import("@/games/gear-works/GearWorks"),
   },
   {
@@ -73,6 +315,9 @@ export const GAMES: readonly Game[] = [
     skill: "spatial",
     description: "Run the robot's program in your head and tap where it stops.",
     minutes: 3,
+    grades: range(4, 10),
+    levels: ["Forward and turn", "Repeats inside programs, and stars that turn the robot"],
+    content: "generated",
     load: () => import("@/games/robot-walk/RobotWalk"),
   },
   {
@@ -81,6 +326,9 @@ export const GAMES: readonly Game[] = [
     skill: "verbal",
     description: "Find the one word that joins onto three others.",
     minutes: 2,
+    grades: range(6, 10),
+    levels: ["Everyday words", "Rare words, and very close choices"],
+    content: "claude",
     load: () => import("@/games/bridge-word/BridgeWord"),
   },
   {
@@ -88,7 +336,10 @@ export const GAMES: readonly Game[] = [
     title: "Story Scramble",
     skill: "verbal",
     description: "Put a jumbled story back in the only order that makes sense.",
-    minutes: 3,
+    minutes: 4,
+    grades: range(4, 8),
+    levels: ["Four events", "Six events where every word counts"],
+    content: "claude",
     load: () => import("@/games/story-scramble/StoryScramble"),
   },
   {
@@ -96,7 +347,10 @@ export const GAMES: readonly Game[] = [
     title: "Analogy Matrix",
     skill: "verbal",
     description: "Match how ideas relate across science, stories and daily life.",
-    minutes: 3,
+    minutes: 4,
+    grades: range(7, 12),
+    levels: ["Everyday pairs", "Links that take several steps"],
+    content: "claude",
     load: () => import("@/games/analogies/Analogies"),
   },
   {
@@ -105,17 +359,39 @@ export const GAMES: readonly Game[] = [
     skill: "verbal",
     description: "Read a short passage and choose what must be true.",
     minutes: 4,
+    grades: range(8, 12),
+    levels: ["Two sentences, one clear conclusion", "Dense passages, and answers that differ by a word"],
+    content: "claude",
     load: () => import("@/games/inference/Inference"),
   },
 ];
 
-export const gamesFor = (skill: SkillId) => GAMES.filter((game) => game.skill === skill);
+export const isFor = (game: Game, grade: Grade) => game.grades.includes(grade);
+
+/** Made for one grade alone. Missions are shared, even where a grade has only one. */
+export const isOwnGame = (game: Game) => game.grades.length === 1;
+
+/** Such as "Grade 5" or "Grades 5 to 12". */
+export const gradesText = ({ grades }: Pick<Game, "grades">) => (grades.length === 1 ? `Grade ${grades[0]}` : `Grades ${grades[0]} to ${grades.at(-1)}`);
+
+export const findGame = (id: string | null) => GAMES.find((game) => game.id === id) ?? null;
+
+/** The games for one skill. Without a grade, the games of every grade. */
+export const gamesFor = (skill: SkillId, grade?: Grade) =>
+  GAMES.filter((game) => game.skill === skill && (grade === undefined || isFor(game, grade)));
 
 export const gameTitle = (id: string) => GAMES.find((game) => game.id === id)?.title ?? id;
 
-/** The playable game this student has left longest. */
-export function pickNextGame(sessions: Session[]): Game | null {
-  const playable = GAMES.filter((game) => game.load);
+export const missionFor = (grade: Grade) => GAMES.find((game) => game.mission && isFor(game, grade)) ?? null;
+
+const A_DAY = 20 * 60 * 60 * 1000;
+
+/** Today's mission first. After that, the playable game this student has left longest. */
+export function pickNextGame(sessions: Session[], grade: Grade, now = Date.now()): Game | null {
+  const mission = missionFor(grade);
+  const lastMission = sessions.find((session) => session.gameId === mission?.id);
+  if (mission && (!lastMission || now - Date.parse(lastMission.finishedAt) > A_DAY)) return mission;
+  const playable = GAMES.filter((game) => game.load && isFor(game, grade));
   const fresh = playable.find((game) => !sessions.some((session) => session.gameId === game.id));
   if (fresh) return fresh;
   // Sessions are newest first, so the last id seen belongs to the game left longest.

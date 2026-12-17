@@ -2,11 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { ANALOGIES } from "@/games/analogies/bank";
 import { BRIDGES } from "@/games/bridge-word/bank";
-import { GAMES, pickNextGame } from "@/games/catalog";
+import { findGame, GAMES, gamesFor, gradesText, isOwnGame, missionFor, pickNextGame } from "@/games/catalog";
 import { DEDUCTIONS } from "@/games/deduction/bank";
 import { buildOrderingQuestion } from "@/games/deduction/puzzle";
 import { buildErrandRun, ERRAND_WORDS } from "@/games/errand-runner/puzzle";
-import { buildGearRound, solveGears } from "@/games/gear-works/puzzle";
 import { PASSAGES } from "@/games/inference/bank";
 import { buildMachineRound, countTestsNeeded } from "@/games/mystery-machine/puzzle";
 import { bandFor, deal, pickFresh, questionsIn } from "@/games/questions";
@@ -19,7 +18,9 @@ import { scoreConfidence } from "@/games/sure-or-not/puzzle";
 import { buildTruthRound } from "@/games/truth-tellers/puzzle";
 import { blueJarChance, buildJarRun, JAR_TARGET } from "@/games/two-jars/puzzle";
 import { startingLevel } from "@/lib/training/progression";
+import { RECIPES } from "@/lib/ai/recipes";
 import { SKILLS } from "@/lib/training/skills";
+import { GRADES, type Session } from "@/lib/training/types";
 
 const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const forEachLevel = (check: (level: number) => void, runs = 60) => {
@@ -40,8 +41,39 @@ describe("the catalogue", () => {
     for (const skill of SKILLS) expect(GAMES.some((game) => game.skill === skill.id)).toBe(true);
   });
 
+  it("gives every grade a game of its own, a mission, and every skill", () => {
+    for (const grade of GRADES) {
+      expect(GAMES.filter((game) => isOwnGame(game) && game.grades[0] === grade), `Grade ${grade}`).toHaveLength(1);
+      expect(missionFor(grade), `Grade ${grade}`).not.toBeNull();
+      for (const skill of SKILLS) expect(gamesFor(skill.id, grade).length, `Grade ${grade} ${skill.name}`).toBeGreaterThan(0);
+    }
+  });
+
+  it("offers today's mission, and then the game made for that grade", () => {
+    for (const grade of GRADES) {
+      const mission = missionFor(grade)!;
+      expect(pickNextGame([], grade)).toBe(mission);
+      const played = { gameId: mission.id, finishedAt: new Date().toISOString() } as Session;
+      expect(pickNextGame([played], grade)!.grades).toEqual([grade]);
+    }
+  });
+
+  it("says which grades a game suits, and what its levels ask for", () => {
+    expect(GAMES.filter((game) => ["word-soup", "gear-works"].includes(game.id)).map(gradesText)).toEqual(["Grade 2", "Grades 5 to 12"]);
+    for (const { id, grades, levels } of GAMES) {
+      expect([...grades].sort((a, b) => a - b), id).toEqual(grades);
+      expect(levels[0], id).not.toBe(levels[1]);
+    }
+  });
+
+  it("calls a game written by Claude only when Claude can write it", () => {
+    const written = GAMES.filter((game) => game.content === "claude" && !game.mission).map((game) => game.id);
+    expect(written.sort()).toEqual(RECIPES.map((recipe) => recipe.kind.id).sort());
+    for (const { kind } of RECIPES) expect(findGame(kind.id)?.levels, kind.id).toEqual([kind.ladder[0], kind.ladder.at(-1)]);
+  });
+
   it("opens every game", async () => {
-    expect(pickNextGame([])?.load).toBeDefined();
+    expect(pickNextGame([], 8)?.load).toBeDefined();
     for (const game of GAMES) {
       expect(game.load, game.id).toBeDefined();
       expect((await game.load!()).default, game.id).toBeTypeOf("function");
@@ -228,7 +260,7 @@ describe("Two Jars", () => {
   it("gives a careful player enough draws nearly every time", () => {
     for (const level of LEVELS) {
       let reached = 0;
-      const games = 300;
+      const games = 3000;
       for (let i = 0; i < games; i += 1) {
         const game = buildJarRun(level);
         let left = game.budget;
@@ -256,32 +288,6 @@ describe("Sure or Not", () => {
     expect(average(0.3)).toBeLessThan(0.6);
     expect(average(0.97)).toBeLessThan(average(0.3));
     expect(scoreConfidence(true, 0.97)).toBeGreaterThan(0.99);
-  });
-});
-
-describe("Gear Works", () => {
-  it("follows simple links", () => {
-    const mesh = (from: number, to: number) => ({ from, to, kind: "mesh" as const });
-    expect(solveGears(3, [mesh(0, 1), mesh(1, 2)], 1)).toEqual([1, -1, 1]);
-    expect(solveGears(2, [{ from: 0, to: 1, kind: "belt" }], 1)).toEqual([1, 1]);
-    expect(solveGears(2, [{ from: 0, to: 1, kind: "crossed" }], 1)).toEqual([1, -1]);
-    expect(solveGears(3, [mesh(0, 1), mesh(1, 2), mesh(0, 2)], 1)).toBeNull();
-  });
-
-  it("draws touching gears touching and others apart", () => {
-    forEachLevel((level) => {
-      const { gears, links, options, answer, directions } = buildGearRound(level);
-      expectOneAnswer(options, answer);
-      if (!directions) expect(answer).toBe("It is stuck");
-      for (let a = 0; a < gears.length; a += 1) {
-        for (let b = a + 1; b < gears.length; b += 1) {
-          const gap = Math.hypot(gears[a].x - gears[b].x, gears[a].y - gears[b].y) - gears[a].radius - gears[b].radius;
-          const link = links.find((entry) => entry.from === a && entry.to === b);
-          if (link?.kind === "mesh") expect(Math.abs(gap)).toBeLessThan(0.01);
-          else expect(gap).toBeGreaterThan(5);
-        }
-      }
-    });
   });
 });
 

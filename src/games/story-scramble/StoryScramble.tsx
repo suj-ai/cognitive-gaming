@@ -3,35 +3,29 @@
 import { useState } from "react";
 
 import { Button, Icon } from "@/brand";
-import { Feedback, GameFrame } from "@/games/GameFrame";
+import { Climb, type BoardProps } from "@/games/climb/Climb";
+import { Feedback } from "@/games/GameFrame";
 import { CHOICE } from "@/games/Options";
-import { pickFresh } from "@/games/questions";
-import { STORIES, type Story } from "@/games/story-scramble/bank";
+import type { Story } from "@/games/story-scramble/bank";
+import { storyKind } from "@/games/story-scramble/kind";
 import { scoreOrder, scrambleOrder, storyLength } from "@/games/story-scramble/puzzle";
 import type { GameProps } from "@/games/types";
-import { useRun, type Run } from "@/games/useRun";
 
-const ROUNDS = 4;
-
-type Round = { story: Story; order: number[] };
-
-export default function StoryScramble({ level, seen, onFinish }: GameProps) {
-  const [rounds] = useState(() =>
-    pickFresh(STORIES, seen, ROUNDS).map((story): Round => ({ story, order: scrambleOrder(storyLength(level)) })),
-  );
-  const run = useRun({
-    total: rounds.length,
-    onFinish,
-    summarize: (correct) => `Put ${correct} of ${rounds.length} stories in perfect order.`,
-  });
+export default function StoryScramble(game: GameProps) {
   return (
-    <GameFrame run={run} rule="Tap the events in the order they happened">
-      <Puzzle key={run.index} round={rounds[run.index]} run={run} />
-    </GameFrame>
+    <Climb
+      kind={storyKind}
+      game={game}
+      Board={Board}
+      how="The events of a story are mixed up. Tap them in the order they happened. Look for what must come before something else."
+      read={(spec) => spec.title}
+      summarize={(correct, total) => `Put ${correct} of ${total} stories in perfect order.`}
+    />
   );
 }
 
-function Puzzle({ round: { story, order }, run }: { round: Round; run: Run }) {
+function Board({ spec: story, level, run }: BoardProps<Story>) {
+  const [order] = useState(() => scrambleOrder(storyLength(level)));
   const [placed, setPlaced] = useState<number[]>([]);
   const revealed = run.lastCorrect !== null;
   const waiting = order.filter((event) => !placed.includes(event));
@@ -44,7 +38,6 @@ function Puzzle({ round: { story, order }, run }: { round: Round; run: Run }) {
       prompt: story.title,
       answer: placed.map((event) => event + 1).join(", "),
       expected: order.map((_, index) => index + 1).join(", "),
-      detail: { question: story.id },
     });
   };
 

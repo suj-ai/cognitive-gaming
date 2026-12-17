@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "postinstall": "node scripts/sync-vision.mjs",
     "brand:sync": "node scripts/sync-brand.mjs",
     "db:start": "supabase start -x studio,imgproxy,edge-runtime,logflare,vector,storage-api,postgres-meta,supavisor,mailpit",
     "db:stop": "supabase stop",
@@ -22,6 +23,8 @@
     "e2e:live": "playwright test -c playwright.live.config.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "@mediapipe/tasks-vision": "^1.4.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@supabase/ssr": "^0.12.7",
@@ -29,7 +32,8 @@
     "next": "^16.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

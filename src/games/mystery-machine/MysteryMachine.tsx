@@ -3,26 +3,29 @@
 import { useState } from "react";
 
 import { Button, tokens } from "@/brand";
+import { useClimb } from "@/games/climb/useClimb";
 import { Feedback, GameFrame } from "@/games/GameFrame";
 import { buildMachineRound, switchName, type MachineRound } from "@/games/mystery-machine/puzzle";
 import { Options } from "@/games/Options";
 import type { GameProps } from "@/games/types";
-import { useRun, type Run } from "@/games/useRun";
+import type { Run } from "@/games/useRun";
 
-const ROUNDS = 4;
+const ROUNDS = 6;
 
 type Test = { on: boolean[]; lit: boolean };
 
 export default function MysteryMachine({ level, onFinish }: GameProps) {
-  const [rounds] = useState(() => Array.from({ length: ROUNDS }, () => buildMachineRound(level)));
-  const run = useRun({
-    total: rounds.length,
+  const { run, round } = useClimb({
+    total: ROUNDS,
+    start: level,
+    first: () => buildMachineRound(level),
+    make: buildMachineRound,
     onFinish,
-    summarize: (correct) => `Worked out ${correct} of ${rounds.length} machines.`,
+    summarize: (correct) => `Worked out ${correct} of ${ROUNDS} machines.`,
   });
   return (
     <GameFrame run={run} rule="Set the switches, run tests, and find the rule that lights the lamp">
-      <Machine key={run.index} round={rounds[run.index]} run={run} />
+      <Machine key={run.index} round={round} run={run} />
     </GameFrame>
   );
 }

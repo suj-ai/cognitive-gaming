@@ -1,7 +1,7 @@
 -- Who can see and change what. Run with: npm run db:test
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(25);
 
 insert into auth.users (id, email, is_anonymous) values
   ('a0000000-0000-4000-8000-000000000001', 'teacher-a@example.com', false),
@@ -43,6 +43,9 @@ select pg_temp.sign_in(2, false);
 select public.create_school('School B');
 select is((select count(*)::int from public.students), 0, 'another school sees none of those students');
 select throws_ok($$ insert into public.students (class_id, display_name) values ('00000000-0000-4000-8000-000000000008', 'X') $$, '42501', null, 'and cannot add to a class elsewhere');
+select lives_ok($$ insert into public.classes (school_id, grade, section) select school_id, g, 'A' from public.staff, unnest(array[1, 12]) g $$, 'classes run from Grade 1 to Grade 12');
+select throws_ok($$ insert into public.classes (school_id, grade, section) select school_id, 0, 'A' from public.staff $$, '23514', null, 'nothing comes before Grade 1');
+select throws_ok($$ insert into public.classes (school_id, grade, section) select school_id, 13, 'A' from public.staff $$, '23514', null, 'or after Grade 12');
 
 -- Student 1 sits down as Asha and plays
 select pg_temp.sign_in(3, true);

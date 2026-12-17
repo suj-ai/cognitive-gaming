@@ -3,25 +3,28 @@
 import { useEffect, useState } from "react";
 
 import { tokens } from "@/brand";
+import { useClimb } from "@/games/climb/useClimb";
 import { Feedback, GameFrame } from "@/games/GameFrame";
 import { buildRobotRound, describeCommand, type RobotCommand, type RobotRound } from "@/games/robot-walk/puzzle";
 import type { GameProps } from "@/games/types";
-import { useRun, type Run } from "@/games/useRun";
+import type { Run } from "@/games/useRun";
 
-const ROUNDS = 5;
+const ROUNDS = 6;
 const STEP_MS = 260;
 const HEADING_NAMES = ["up", "right", "down", "left"];
 
 export default function RobotWalk({ level, onFinish }: GameProps) {
-  const [rounds] = useState(() => Array.from({ length: ROUNDS }, () => buildRobotRound(level)));
-  const run = useRun({
-    total: rounds.length,
+  const { run, round } = useClimb({
+    total: ROUNDS,
+    start: level,
+    first: () => buildRobotRound(level),
+    make: buildRobotRound,
     onFinish,
-    summarize: (correct) => `Predicted the robot's last square in ${correct} of ${rounds.length} programs.`,
+    summarize: (correct) => `Predicted the robot's last square in ${correct} of ${ROUNDS} programs.`,
   });
   return (
     <GameFrame run={run} rule="Run the program in your head, then tap the square where the robot stops">
-      <Puzzle key={run.index} round={rounds[run.index]} run={run} />
+      <Puzzle key={run.index} round={round} run={run} />
     </GameFrame>
   );
 }

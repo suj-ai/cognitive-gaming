@@ -11,6 +11,7 @@ import { getBrowserClient } from "@/lib/supabase/client";
 import { gradeName } from "@/lib/training/skills";
 import { GRADES, type Grade } from "@/lib/training/types";
 import { ClassPanel } from "@/staff/ClassPanel";
+import { StudentReport } from "@/staff/StudentReport";
 
 const CARD = "rounded-md bg-card p-6 shadow-card";
 const TOAST_MS = 5000;
@@ -21,6 +22,7 @@ export function StaffRoom() {
   const router = useRouter();
   const [state, setState] = useState<Loaded>({ status: "loading" });
   const [classId, setClassId] = useState<string | null>(null);
+  const [reportId, setReportId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -70,6 +72,7 @@ export function StaffRoom() {
   const chat = useChat("staff", school ? school.classes.map((entry) => entry.id).join() : null);
   const inChat = chat.openRoomId !== null;
   const selected = school?.classes.find((entry) => entry.id === classId) ?? school?.classes[0];
+  const reported = selected?.students.find((student) => student.id === reportId);
 
   return (
     <main className="min-h-[calc(100dvh-76px)]" style={{ background: "var(--gradient-wash)" }}>
@@ -126,19 +129,21 @@ export function StaffRoom() {
           </section>
         ) : null}
 
-        {school && !inChat ? (
+        {reported && !inChat ? <StudentReport key={reported.id} student={reported} onClose={() => setReportId(null)} /> : null}
+        {school && !inChat && !reported ? (
           <>
             {selected ? (
               <>
                 <div className="overflow-x-auto pb-1">
                   <Tabs
                     label="Classes"
+                    className="flex-wrap"
                     items={school.classes.map((entry) => ({ id: entry.id, label: gradeName(entry.grade, entry.section) }))}
                     value={selected.id}
                     onChange={setClassId}
                   />
                 </div>
-                <ClassPanel key={selected.id} entry={selected} onChange={change} />
+                <ClassPanel key={selected.id} entry={selected} onChange={change} onReport={setReportId} />
               </>
             ) : (
               <EmptyState space="cogni" title="Your Classes Will Show Here" text="Add the first one below." />

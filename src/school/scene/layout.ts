@@ -22,9 +22,9 @@ export const COACH_SPOTS = Object.fromEntries(
   SKILLS.map((skill, index) => [skill.id, [(index - 2) * 3.3, 0, -4.7]]),
 ) as Record<SkillId, Point>;
 
-export const BUILDING = { width: 18, height: 7 };
+export const BUILDING = { width: 18, height: 10.3 };
 const WINDOW_COLUMNS = [-6.9, -3.7, 3.7, 6.9];
-const FLOORS = [1.9, 5.2];
+const FLOORS = [1.9, 5.2, 8.5];
 
 const windowSpot = (index: number): Point => [
   WINDOW_COLUMNS[index % WINDOW_COLUMNS.length],
@@ -32,12 +32,13 @@ const windowSpot = (index: number): Point => [
   0,
 ];
 
-/** Four classes on the ground floor, then three more and the staff room above. */
+/** Four classes on each floor, with the youngest on the ground floor. */
 export const CLASS_WINDOWS: Array<{ grade: Grade; spot: Point }> = GRADES.map((grade, index) => ({
   grade,
   spot: windowSpot(index),
 }));
-export const STAFF_WINDOW = windowSpot(GRADES.length);
+/** In the tower, above the sign. */
+export const STAFF_WINDOW: Point = [0, 6.3, 0.42];
 
 /** A class larger than one room is split into several, in list order. */
 export function splitIntoRooms(students: Seat[]): Seat[][] {

@@ -1,22 +1,76 @@
 # Cogni Space School
 
-Cognitive training for students in Grades 6 to 12, played inside a 3D school. It uses the UR Health design system and a Supabase backend. The school and the game model come from Hermes3D.
+Cognitive training for students in Grades 1 to 12, played inside a 3D school. It uses the UR Health design system and a Supabase backend. The school and the game model come from Hermes3D.
 
-The school, sign-in, saving, levels, staff room and all 13 games work.
+The school, sign-in, saving, levels, staff room, three AI missions and 29 puzzle games work.
+
+## Missions
+
+A mission is a game of four waves that adapts while it is played. Each grade has one, and it is the first game offered each day.
+
+| Grades | Mission | What students do |
+| --- | --- | --- |
+| 1 to 8 | Shape Dock | Move falling shapes to the right dock, and leave the decoys |
+| 9 to 10 | Signal Switch | Catch only the shapes that fit the rule, among distractions |
+| 11 to 12 | Echo Lab | Press Match when a shape repeats from one to three steps back |
+
+**What changes the level.** Fixed rules in `progression.ts` move it up or down every few answers, so play never waits for AI. Claude plans the mission from past results, and after each wave chooses the next rule and may move the level by one. Nova, the companion, says why.
+
+**What Claude writes:** the story, the next wave, hints, answers to students' questions, and the teacher's summary. It picks rules from a fixed list, our code checks that each can be played, and our code writes the instruction. If AI is off, slow or wrong, built-in versions take over and the label says "Built-in coach".
+
+**Hand control is optional.** In Shape Dock, students can close a hand to grab a shape and open it to drop it. Touch, mouse and number keys always work. The video is read in the browser and never leaves the device. Cameras need `https` or `localhost`.
+
+**What is measured:** accuracy, processing speed, response time variability, selective attention, impulse control and endurance. The formulas are in `src/lib/training/metrics.ts`. In the Staff Room, **Report** on a student shows them next to that student's own usual, never next to classmates.
 
 ## The games
 
+`/games` lists every game, the grades it suits, and what its first and last levels ask for. Choosing one opens it once the student has a seat.
+
+**Each grade has one game made for it.** It comes right after the daily mission.
+
+| Grade | Game | What students do |
+| --- | --- | --- |
+| 1 | Pattern Parade | Find the missing shape in a pattern |
+| 2 | Word Soup | Build a word from its letters |
+| 3 | Market Day | Spend exactly the coins they have |
+| 4 | Mirror Garden | Plant the mirror image of a garden |
+| 5 | Case Notes | Read a detective's notes and remember them |
+| 6 | Balance Lab | Work out weights from level scales |
+| 7 | Claim Sorter | Tell facts, opinions, claims and evidence apart |
+| 8 | Data Detective | Find the true statement about a chart |
+| 9 | Chain Reaction | Follow a change through a system |
+| 10 | Flaw Finder | Find the weak step in an argument |
+| 11 | Plan Ahead | Compare plans by chance and result |
+| 12 | Evidence Board | Judge what a study really shows |
+
+**Several grades share the rest.**
+
 | Skill | Games |
 | --- | --- |
-| Memory | Secret Keeper, Errand Runner |
-| Logic | Truth Tellers, Mystery Machine, Constraint Lab |
-| Focus | Two Jars, Sure or Not |
-| Spatial | Gear Works, Robot Walk |
-| Verbal | Bridge Word, Story Scramble, Analogy Matrix, Micro-Passage Inference |
+| Memory | Treasure Shelf (1 to 4), Secret Keeper (3 to 8), Errand Runner (6 to 12) |
+| Logic | Who Is It? (2 to 4), Mystery Machine (5 to 9), Constraint Lab (6 to 12), Truth Tellers (7 to 12) |
+| Focus | Two Jars (6 to 10), Sure or Not (6 to 12) |
+| Spatial | Twist and Match (1 to 3), Robot Walk (4 to 10), Gear Works (5 to 12) |
+| Verbal | Word Pals (1 to 5), Story Scramble (4 to 8), Bridge Word (6 to 10), Analogy Matrix (7 to 12), Micro-Passage Inference (8 to 12) |
 
-- Every game has levels 1 to 10. A score of 85% or more moves up a level, and below 60% moves down.
-- Most puzzles are generated, and tests check that each has one answer.
-- Five games use question banks, and Story Scramble uses a set of stories. Students get what they have not seen yet first.
+### How levels rise
+
+- Every game has levels 1 to 10, and each level asks for something harder, not only more of the same.
+- The level moves **during** a game: two right answers in a row move up, and two wrong ones move down. One game moves at most three levels. The next game starts where this one ended.
+- A game made for one grade starts at level 1. A shared game starts at level 1 up to Grade 6, and then one level higher for each grade.
+- Two Jars and Errand Runner are single runs, so their level moves between games: up at 80%, down below 60%.
+
+### Where the puzzles come from
+
+Claude writes new puzzles for 23 of the 29 puzzle games each time one is opened. It gets the grade, the level, and what this student had before, so nothing comes back.
+
+1. Claude writes puzzles for the levels the student is likely to reach.
+2. Our code checks each one: it can be solved, has one answer and belongs at its level.
+3. Where the answer depends on words, Claude solves the puzzle again without seeing the answer. If it gets another answer, the puzzle is thrown away.
+
+Built-in puzzles fill any gap, so a game always works. A label on each puzzle says "Written by Claude" or "Built-in puzzle". The other six games are generated by our code and are also new each time.
+
+Writing takes about 7 to 20 seconds while the student reads how to play. They can start without waiting.
 
 ## Run it
 
@@ -28,6 +82,19 @@ npm run dev        # http://localhost:3200
 ```
 
 With no settings, the app runs a **sample school**: made-up names and results, kept in your browser. Class codes are filled in for you.
+
+## Connect Claude
+
+Without this, missions use the built-in coach and games use built-in puzzles.
+
+```bash
+ant auth login     # on your own computer, or set ANTHROPIC_API_KEY in .env.local
+```
+
+On a host, set `ANTHROPIC_API_KEY` as a server secret. Never give it a `NEXT_PUBLIC_` name. `AI_MODEL` changes the model, which is `claude-opus-5-5` unless you set it.
+
+- Claude gets the grade, levels, scores and timings, and short keys of puzzles the student had before. The app never sends names or student ids. A question a student types to Nova is sent as written.
+- With Supabase connected, only signed-in people can use AI, up to 80 calls an hour each. A puzzle game uses two to four. The sample school has no accounts, so its limit is 200 calls an hour for each running server. Do not put a key on a public sample school.
 
 ## Connect Supabase
 
@@ -46,7 +113,7 @@ The sample school has a class in every grade, and a login for each teacher and s
 | Who | Where | Login |
 | --- | --- | --- |
 | Students | `/school` | `riya.8a`, `zoya.9a` and so on: first name, dot, grade, section |
-| Teachers | `/staff` | `teacher.6a@cognispace.example` to `teacher.12a@cognispace.example` |
+| Teachers | `/staff` | `teacher.1a@cognispace.example` to `teacher.12a@cognispace.example` |
 
 **On a hosted project:**
 
@@ -63,9 +130,13 @@ The sample school has a class in every grade, and a login for each teacher and s
 | Folder | What is in it |
 | --- | --- |
 | `src/brand`, `public/brand` | UR Health tokens, fonts, 48 components and artwork. Generated, so do not edit |
+| `src/app/games` | The game catalogue |
 | `src/school` | Student screens. The 3D scene is in `scene/` |
 | `src/games` | The game list, the shared game frame, and one folder for each game |
-| `src/staff` | The staff room |
+| `src/games/climb` | What puzzle games share: levels that climb, and Claude's puzzles |
+| `src/games/mission`, `src/games/hand` | The missions, and hand control |
+| `src/lib/ai`, `src/app/api/ai` | Prompts, limits and checks for Claude. Server only |
+| `src/staff` | The staff room and student report |
 | `src/chat` | Chat for students and staff |
 | `src/lib/training` | Grades, skills, and the rules for levels, XP and scores |
 | `src/data` | Reading and writing. `supabase.ts` and `sample.ts` offer the same functions |
@@ -105,10 +176,12 @@ Store first names or nicknames only. Scores measure progress in these games. The
 
 ```bash
 npm run typecheck && npm run lint && npm test
-npm run e2e        # browser tests on the sample school
+npm run e2e        # browser tests on the sample school, with a stand-in for Claude
 npm run db:test    # access rules, needs db:start
-npm run e2e:live   # logins and realtime chat, needs db:start
+npm run e2e:live   # logins, a saved mission and realtime chat, needs db:start
 ```
+
+The browser tests play in real time, so keep the computer awake: on a Mac, put `caffeinate -i` in front.
 
 After changing the database, run `npm run db:types`.
 

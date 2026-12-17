@@ -2,40 +2,31 @@
 
 import { useState } from "react";
 
-import { Feedback, GameFrame } from "@/games/GameFrame";
+import { Climb, type BoardProps } from "@/games/climb/Climb";
+import { Feedback } from "@/games/GameFrame";
 import { CHOICE, Options } from "@/games/Options";
-import { bandFor, deal, pickFresh, type Dealt } from "@/games/questions";
-import { FACTS } from "@/games/sure-or-not/bank";
+import type { Question } from "@/games/questions";
+import { shuffle } from "@/games/random";
+import { sureKind } from "@/games/sure-or-not/kind";
 import { CONFIDENCE_LEVELS, scoreConfidence } from "@/games/sure-or-not/puzzle";
 import type { GameProps } from "@/games/types";
-import { useRun, type Run } from "@/games/useRun";
 
-const ROUNDS = 6;
 type Confidence = (typeof CONFIDENCE_LEVELS)[number];
 
-export default function SureOrNot({ level, seen, onFinish }: GameProps) {
-  const [questions] = useState(() => pickFresh(FACTS[bandFor(level)], seen, ROUNDS).map((fact) => deal(fact)));
-  const run = useRun({
-    total: questions.length,
-    onFinish,
-    summarize: (correct, trials) => {
-      const certain = trials.filter((trial) => trial.detail?.confidence === "Certain");
-      const right = certain.filter((trial) => trial.correct).length;
-      return `${correct} of ${questions.length} right. ${
-        certain.length === 0
-          ? "You were never certain."
-          : `When certain, you were right ${right} of ${certain.length} times.`
-      }`;
-    },
-  });
+export default function SureOrNot(game: GameProps) {
   return (
-    <GameFrame run={run} rule="Answer, then say how sure you are. Certain and wrong costs the most">
-      <Round key={run.index} question={questions[run.index]} run={run} />
-    </GameFrame>
+    <Climb
+      kind={sureKind}
+      game={game}
+      Board={Board}
+      how="Answer, then say how sure you are. Knowing when you are guessing scores well. Certain and wrong costs the most."
+      summarize={(correct, total) => `${correct} of ${total} right.`}
+    />
   );
 }
 
-function Round({ question, run }: { question: Dealt; run: Run }) {
+function Board({ spec: question, run }: BoardProps<Question>) {
+  const [options] = useState(() => shuffle(Math.random, [question.answer, ...question.wrong]));
   const [chosen, setChosen] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const correct = chosen === question.answer;
@@ -49,7 +40,7 @@ function Round({ question, run }: { question: Dealt; run: Run }) {
       prompt: question.prompt,
       answer: chosen,
       expected: question.answer,
-      detail: { question: question.id, confidence: next.label },
+      detail: { confidence: next.label },
     });
   };
 
@@ -63,7 +54,7 @@ function Round({ question, run }: { question: Dealt; run: Run }) {
     <>
       <p className="title mb-4 text-ink">{question.prompt}</p>
       <Options
-        options={question.options}
+        options={options}
         answer={question.answer}
         chosen={chosen}
         revealed={run.lastCorrect !== null}

@@ -42,8 +42,8 @@ describe("levels", () => {
     expect(nextLevel(1, 0)).toBe(1);
   });
 
-  it("move up at 85% and down below 60%", () => {
-    expect([84, 85].map((accuracy) => nextLevel(4, accuracy))).toEqual([4, 5]);
+  it("move up at 80% and down below 60%", () => {
+    expect([79, 80].map((accuracy) => nextLevel(4, accuracy))).toEqual([4, 5]);
     expect([59, 60].map((accuracy) => nextLevel(4, accuracy))).toEqual([3, 4]);
   });
 
@@ -51,6 +51,11 @@ describe("levels", () => {
     const sessions = [session(90, 5), session(90, 4, 1), session(20, 9, 0, "gear-works")];
     expect(currentLevel({ grade: 8, sessions }, "robot-walk")).toBe(6);
     expect(currentLevel({ grade: 8, sessions }, "secret-keeper")).toBe(3);
+  });
+
+  it("start at 1 in a game made for one grade, and for Grades 1 to 6", () => {
+    expect(currentLevel({ grade: 12, sessions: [] }, "evidence-board", true)).toBe(1);
+    expect(([1, 5, 6] as const).map((grade) => startingLevel(grade))).toEqual([1, 1, 1]);
   });
 });
 
@@ -67,7 +72,7 @@ describe("results and scores", () => {
   });
 
   it("weighs the level at 70% and accuracy at 30%", () => {
-    expect(skillScore([session(80, 5)], "spatial")).toBe(Math.round(35 + 24));
+    expect(skillScore([session(79, 5)], "spatial")).toBe(Math.round(35 + 23.7));
   });
 
   it("compares with a week ago", () => {
