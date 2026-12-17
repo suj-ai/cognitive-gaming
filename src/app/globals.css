@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "../brand/theme.css";
+/* In the components layer, so a utility class can still adjust a brand component. */
+@import "../brand/tokens.css" layer(components);
+@import "../brand/components.css" layer(components);
+
+/* Corners beyond Tailwind's defaults. sm to xl take their values from the brand tokens. */
+@theme inline {
+  --radius-pill: var(--radius-pill);
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+}
+
+@layer base {
+  body {
+    background: var(--wash);
+    color: var(--ink);
+    font: var(--text-body);
+  }
+}

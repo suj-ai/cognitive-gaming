@@ -1,0 +1,133 @@
+import type { Band, Question } from "@/games/questions";
+
+/** The first term is to the second as the third is to the answer. */
+export type Analogy = Omit<Question, "prompt"> & { terms: [string, string, string] };
+
+export const ANALOGIES: Record<Band, Analogy[]> = {
+  middle: [
+    {
+      id: "ana-m-1",
+      terms: ["Thermometer", "Temperature", "Barometer"],
+      answer: "Air Pressure",
+      wrong: ["Humidity", "Wind Speed", "Altitude"],
+      hint: "What weather variable does a barometer measure?",
+      explanation: "A thermometer measures temperature; a barometer measures atmospheric air pressure.",
+    },
+    {
+      id: "ana-m-2",
+      terms: ["Stanza", "Poem", "Chapter"],
+      answer: "Novel",
+      wrong: ["Author", "Library", "Sentence"],
+      hint: "A poem is divided into stanzas.",
+      explanation: "A stanza is a major structural section of a poem, just as a chapter is a major section of a novel.",
+    },
+    {
+      id: "ana-m-3",
+      terms: ["Chlorophyll", "Photosynthesis", "Haemoglobin"],
+      answer: "Oxygen Transport",
+      wrong: ["Digestion", "Cell Division", "Sweating"],
+      hint: "Think about what haemoglobin carries in red blood cells.",
+      explanation: "Chlorophyll enables photosynthesis in plants; haemoglobin enables oxygen transport in blood.",
+    },
+    {
+      id: "ana-m-4",
+      terms: ["Breeze", "Gale", "Drizzle"],
+      answer: "Downpour",
+      wrong: ["Cloud", "Puddle", "Frost"],
+      hint: "Compare mild vs. intense forms of wind and rain.",
+      explanation: "A gale is an intense breeze; a downpour is an intense drizzle.",
+    },
+    {
+      id: "ana-m-5",
+      terms: ["Radius", "Circle", "Diagonal"],
+      answer: "Rectangle",
+      wrong: ["Sphere", "Angle", "Perimeter"],
+      hint: "A radius connects centre to edge of a 2D circle; which 2D shape has diagonals connecting corners?",
+      explanation: "A radius is a defining internal segment of a circle; a diagonal is an internal segment of a polygon like a rectangle.",
+    },
+  ],
+  high: [
+    {
+      id: "ana-h-1",
+      terms: ["Catalyst", "Reaction", "Lubricant"],
+      answer: "Friction",
+      wrong: ["Corrosion", "Combustion", "Inertia"],
+      hint: "Think about how each alters resistance or speed in a physical process.",
+      explanation: "A catalyst lowers activation energy to speed a reaction; a lubricant reduces friction to ease motion.",
+    },
+    {
+      id: "ana-h-2",
+      terms: ["Ambiguity", "Clarify", "Anomaly"],
+      answer: "Normalize",
+      wrong: ["Exaggerate", "Conceal", "Predict"],
+      hint: "How do you resolve an outlier or irregularity in data?",
+      explanation: "To resolve ambiguity, you clarify it; to resolve an anomaly in a standard process, you normalize or reconcile it.",
+    },
+    {
+      id: "ana-h-3",
+      terms: ["Axiom", "Proof", "Premise"],
+      answer: "Conclusion",
+      wrong: ["Metaphor", "Hypothesis", "Fiction"],
+      hint: "What is derived from axioms vs. premises?",
+      explanation: "An axiom anchors a mathematical proof; a premise anchors a logical conclusion.",
+    },
+    {
+      id: "ana-h-4",
+      terms: ["Pragmatic", "Idealistic", "Frugal"],
+      answer: "Extravagant",
+      wrong: ["Careful", "Polite", "Rational"],
+      hint: "The first pair are philosophical opposites.",
+      explanation: "Pragmatic contrasts with idealistic; frugal (economical) contrasts with extravagant.",
+    },
+    {
+      id: "ana-h-5",
+      terms: ["Cartography", "Maps", "Etymology"],
+      answer: "Word Origins",
+      wrong: ["Insects", "Rocks", "Star Charts"],
+      hint: "Don't confuse etymology with entomology!",
+      explanation: "Cartography is the study/making of maps; etymology is the study of word origins (entomology studies insects).",
+    },
+  ],
+  senior: [
+    {
+      id: "ana-s-1",
+      terms: ["Empirical", "Observation", "Deductive"],
+      answer: "Axioms",
+      wrong: ["Anecdote", "Speculation", "Consensus"],
+      hint: "What is the foundational starting point of deductive knowledge?",
+      explanation: "Empirical knowledge rests on observation; deductive reasoning derives theorems from axioms.",
+    },
+    {
+      id: "ana-s-2",
+      terms: ["Euphemism", "Harshness", "Anachronism"],
+      answer: "Chronology",
+      wrong: ["Symmetry", "Brevity", "Clarity"],
+      hint: "A euphemism softens harshness; an anachronism violates...",
+      explanation: "An anachronism places something outside its proper historical chronology.",
+    },
+    {
+      id: "ana-s-3",
+      terms: ["Homeostasis", "Equilibrium", "Entropy"],
+      answer: "Disorder",
+      wrong: ["Order", "Acceleration", "Momentum"],
+      hint: "Compare biological self-regulation to thermodynamic tendency.",
+      explanation: "Homeostasis maintains internal equilibrium; entropy measures systemic disorder or energy dispersal.",
+    },
+    {
+      id: "ana-s-4",
+      terms: ["Ephemeral", "Permanence", "Ineffable"],
+      answer: "Expression",
+      wrong: ["Secrecy", "Silence", "Emotion"],
+      hint: "Ephemeral lacks permanence; ineffable lacks...",
+      explanation: "Something ephemeral lacks permanence; something ineffable cannot be captured in verbal expression.",
+    },
+    {
+      id: "ana-s-5",
+      terms: ["Correlation", "Causation", "Symptom"],
+      answer: "Root Cause",
+      wrong: ["Diagnosis", "Prescription", "Immunity"],
+      hint: "Surface indicator vs. underlying driver.",
+      explanation: "Correlation can exist without causation, just as a symptom indicates but is distinct from the root cause.",
+    },
+  ],
+};
